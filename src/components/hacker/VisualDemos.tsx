@@ -376,24 +376,23 @@ function SBloomDemo() {
   );
 }
 
-const TCP_STEPS = [
-  { label: "CLOSED", packet: "—", desc: "socket initialized; seq=100" },
-  { label: "SYN_SENT", packet: "client → server [SYN seq=100]", desc: "client proposes initial sequence number" },
-  { label: "SYN_RCVD", packet: "server → client [SYN-ACK seq=300 ack=101]", desc: "server acknowledges 100 and sends seq=300" },
-  { label: "ESTABLISHED", packet: "client → server [ACK ack=301]", desc: "3-way handshake complete; window open" },
-  { label: "DATA_XFER", packet: "client → server [PSH-ACK seq=101 len=32]", desc: "in-flight payload buffered until ack=133" },
-  { label: "FIN_WAIT", packet: "client → server [FIN-ACK seq=133]", desc: "half-close initiated; awaiting peer FIN" },
+const PGWIRE_STEPS = [
+  { label: "SSL_NEGOTIATE", packet: "client → :5433 [SSLRequest] · proxy → 'N'", desc: "proxy declines TLS and waits for StartupMessage" },
+  { label: "BACKEND_AUTH", packet: "proxy → :5432 [StartupMessage + MD5]", desc: "backend socket #3 authenticates once using PGPASSWORD" },
+  { label: "REPLAY_HANDSHAKE", packet: "proxy → client [AuthOk + ParamStatus + ReadyForQuery('I')]", desc: "client receives cached startup metadata without re-authing pg" },
+  { label: "BEGIN_TX", packet: "client → backend #3 [Query: BEGIN] → ReadyForQuery('T')", desc: "status 'T' (in transaction): backend #3 stays pinned to client" },
+  { label: "COMMIT_RETURN", packet: "client → backend #3 [Query: COMMIT] → ReadyForQuery('I')", desc: "status 'I' (idle): backend #3 returns to the 10-conn pool" },
 ];
 
 function TcpNextDemo() {
   const [step, setStep] = useState(0);
-  const current = TCP_STEPS[step];
+  const current = PGWIRE_STEPS[step];
 
   return (
     <div className="my-6 rounded-[4px] border border-[var(--hw-rule)] bg-[var(--hw-bg-elev)] p-4 text-[12.5px]">
       <div className="mb-3 flex items-center justify-between border-b border-[var(--hw-rule)] pb-2">
         <span className="font-semibold text-[var(--hw-ink)]">
-          interactive: tcp state machine
+          interactive: pgwire transaction pooling (:5433 → :5432)
         </span>
         <span className="font-semibold text-[var(--hw-accent)]">
           {current.label}
@@ -401,7 +400,7 @@ function TcpNextDemo() {
       </div>
 
       <div className="mb-3 flex flex-wrap gap-1.5">
-        {TCP_STEPS.map((s, idx) => (
+        {PGWIRE_STEPS.map((s, idx) => (
           <button
             key={s.label}
             type="button"

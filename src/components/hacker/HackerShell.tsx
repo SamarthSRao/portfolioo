@@ -106,11 +106,11 @@ export default function HackerShell({
   return (
     <div className="hw-shell relative min-h-[100dvh] flex flex-col">
       <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-6">
-        {/* Borderless right-aligned frosted-glass header */}
+        {/* Sticky frosted-glass header */}
         <header
-          className="sticky top-0 z-50 -mx-6 mb-4 flex items-center px-6 pt-5 pb-2 backdrop-blur-md"
+          className="sticky top-0 z-50 -mx-6 mb-5 flex items-center border-b border-black/[0.06] px-6 py-3.5 backdrop-blur-md"
           style={{
-            backgroundColor: "color-mix(in srgb, var(--hw-bg) 78%, transparent)",
+            backgroundColor: "rgba(255, 255, 255, 0.72)",
           }}
         >
           <nav aria-label="Primary" className="flex w-full items-center justify-end">
@@ -137,9 +137,9 @@ export default function HackerShell({
           </nav>
         </header>
 
-        <main className="flex flex-1 flex-col py-2">
+        <main className="flex flex-1 flex-col py-1">
           {(parent || updated) && (
-            <div className="mb-4 flex items-center justify-between text-xs text-[var(--hw-subtle)]">
+            <div className="mb-3 flex items-center justify-between text-xs text-[var(--hw-subtle)]">
               {parent ? (
                 <Link href={parent.href} className="hw-link-quiet">
                   ← {parent.label ?? "back"}

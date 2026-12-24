@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import HackerShell from "@/components/hacker/HackerShell";
 import { projects } from "@/config/content";
 
@@ -12,18 +13,16 @@ export default function ProjectsPage() {
   return (
     <HackerShell parent={{ href: "/", label: "home" }} updated="2026">
       <h1 className="hw-pixel-heading mb-1">projects</h1>
-      <p className="mb-6 text-sm text-[var(--hw-muted)]">
+      <p className="mb-5 text-sm text-[var(--hw-muted)]">
         selected experiments and things i&apos;ve built
       </p>
 
       <div className="divide-y divide-[var(--hw-line)] border-b border-[var(--hw-line)]">
         {projects.map((project) => (
-          <a
-            key={project.title}
-            href={project.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group block py-3.5 no-underline"
+          <Link
+            key={project.slug}
+            href={`/projects/${project.slug}`}
+            className="group block py-3 no-underline"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
@@ -47,10 +46,10 @@ export default function ProjectsPage() {
                     {project.stars.toLowerCase()}
                   </span>
                 )}
-                <span className="text-[var(--hw-subtle)]">2026</span>
+                <span className="text-[var(--hw-subtle)]">{project.date}</span>
               </div>
             </div>
-          </a>
+          </Link>
         ))}
       </div>
     </HackerShell>

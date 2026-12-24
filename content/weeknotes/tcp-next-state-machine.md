@@ -1,19 +1,18 @@
 ---
-week: "networking"
-title: "userspace tcp state machine (tcp_next)"
+week: "go / pgwire"
+title: "pgwire transaction pooling in go (tcp_next)"
 date: "2026-05-30"
-summary: "Stepping through the 3-way handshake, sequence/ack arithmetic, and half-close states."
-tags: ["networking", "protocols", "systems"]
+summary: "Listening on :5433, caching backend startup handshakes, and multiplexing clients via ReadyForQuery status."
+tags: ["go", "postgres", "pgwire"]
 demo: "tcp-next"
 ---
 
-Building `tcp_next` was an exercise in making TCP's state transitions explicit: instead of treating a socket as an opaque stream, every state transition is driven by sequence numbers (`seq`), acknowledgments (`ack`), and control flags (`SYN`, `ACK`, `PSH`, `FIN`).
+[tcp_next](https://github.com/SamarthSRao/tcp_next) is a PostgreSQL wire-protocol (`pgwire`) proxy in Go modeled after PgBouncer's transaction pooling. It listens on `:5433` and pre-dials 10 TCP connections to PostgreSQL on `localhost:5432`.
 
-## handshake to teardown
+## startup & pooling flow
 
-- `SYN` consumes 1 virtual sequence number, so `SYN-ACK` acknowledges `client_seq + 1`.
-- Data segments advance `seq` by payload length (`len`), letting both sides detect gaps or out-of-order frames.
-- `FIN` initiates a half-close so one side can finish flushing while still reading the peer's remaining bytes.
+- `SSLRequest` from a client is answered with `'N'` (TLS off), and `StartupMessage` parameters are parsed.
+- A backend socket runs PostgreSQL startup/auth (`PGPASSWORD`, cleartext or MD5) **at most once**; subsequent clients receive the saved `AuthenticationOk`, `ParameterStatus`, `BackendKeyData`, and `ReadyForQuery` frames.
+- For each simple query, the proxy checks out a backend socket, forwards the query, and streams responses back until `ReadyForQuery` (`'Z'`): status `'I'` (idle) returns the socket to the pool, while `'T'` or `'E'` keeps it pinned to that client's transaction.
 
-Step through the state machine above to inspect each transition and header exchange.
-
+Step through the transaction-pooling flow above to inspect `SSLRequest`, startup caching, and `ReadyForQuery` pinning.
