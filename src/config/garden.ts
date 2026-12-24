@@ -43,56 +43,22 @@ export type GardenNote = {
  */
 export const WEEKNOTES: Weeknote[] = [
   {
-    slug: "wal-kv-crc32-fsync",
-    week: "go / storage",
-    title: "writing a write-ahead log in go (wal-kv)",
-    date: "2026-07-12",
+    slug: "b-plus-trees-buffer-pools-and-blocks",
+    week: "databases",
+    title: "B+ Trees, Buffer Pools and Blocks : The high-level memory hierarchy of database systems",
+    date: "2026-07-06",
     summary:
-      "Append-only log framing, CRC32 checksums, mutex serialization, and fsync durability in Wal-Kv.",
-    tags: ["go", "storage", "wal"],
+      "How data travels from disk sectors and OS blocks into slotted pages, buffer pool frames, and B+ tree indexes.",
+    tags: ["databases", "storage", "internals"],
     body: [
-      "Append-only log framing with CRC32 checksums, mutex serialization, and fsync on every write.",
+      "How a DBMS moves bits from disk sectors and OS blocks into slotted pages, buffer pool frames, and B+ tree indexes.",
     ],
-    links: [{ label: "Wal-Kv on GitHub", href: "https://github.com/SamarthSRao/Wal-Kv" }],
-  },
-  {
-    slug: "reactordb-content-addressed-objects",
-    week: "go / storage",
-    title: "content-addressed object storage (reactordb)",
-    date: "2026-06-28",
-    summary:
-      "How Git-style content addressing, deterministic hashing, and object directories work in reactorDb.",
-    tags: ["go", "storage", "internals"],
-    body: [
-      "Git-style content-addressed object storage with deterministic hashing and object fan-out directories.",
+    links: [
+      {
+        label: "Original X Article",
+        href: "https://x.com/Samarthssrao/status/2074189149318578367",
+      },
     ],
-    links: [{ label: "reactorDb on GitHub", href: "https://github.com/SamarthSRao/reactorDb" }],
-  },
-  {
-    slug: "sbloom-probabilistic-membership",
-    week: "algorithms / go",
-    title: "probabilistic set membership (sbloom)",
-    date: "2026-06-14",
-    summary:
-      "Bit arrays, k independent hashes, and why Bloom filters never produce false negatives.",
-    tags: ["go", "algorithms", "storage"],
-    body: [
-      "Bit arrays, k independent hashes, and why Bloom filters never produce false negatives.",
-    ],
-    links: [{ label: "sbloom on GitHub", href: "https://github.com/SamarthSRao/sbloom" }],
-  },
-  {
-    slug: "tcp-next-state-machine",
-    week: "networking",
-    title: "userspace tcp state machine (tcp_next)",
-    date: "2026-05-30",
-    summary:
-      "Stepping through the 3-way handshake, sequence/ack arithmetic, and half-close states.",
-    tags: ["networking", "protocols", "systems"],
-    body: [
-      "Explicit state transitions driven by sequence numbers, acknowledgments, and control flags.",
-    ],
-    links: [{ label: "tcp_next on GitHub", href: "https://github.com/SamarthSRao/tcp_next" }],
   },
 ];
 
@@ -171,53 +137,7 @@ export const EVENTS: GardenEvent[] = [
   },
 ];
 
-export const NOTES_LINKS: GardenNote[] = [
-  {
-    slug: "samarthsrao-blog",
-    title: "samarthsrao.blog",
-    date: "ongoing",
-    tag: "blog",
-    summary: "Longer write-ups on backend architecture, Go, and distributed systems.",
-    href: "https://samarthsrao.blog",
-    external: true,
-  },
-  {
-    slug: "hackblog",
-    title: "Hackblog",
-    date: "shipped",
-    tag: "web",
-    summary: "A blog platform built with Next.js and deployed on AWS Amplify.",
-    href: "https://main.d2ncu76bbgdazq.amplifyapp.com/",
-    external: true,
-  },
-  {
-    slug: "ddia-refs",
-    title: "DDIA references",
-    date: "repo",
-    tag: "databases",
-    summary: "Paper trail and notes collected while reading Designing Data-Intensive Applications.",
-    href: "https://github.com/SamarthSRao/ddia-references",
-    external: true,
-  },
-  {
-    slug: "defensive-databases",
-    title: "Databases were not meant for AI",
-    date: "bookmark",
-    tag: "databases",
-    summary: "Arpit Bhayani on defensive database design in an AI-agent world.",
-    href: "https://arpitbhayani.me/blogs/defensive-databases",
-    external: true,
-  },
-  {
-    slug: "inner-game",
-    title: "The Inner Game of Tennis",
-    date: "bookmark",
-    tag: "reading",
-    summary: "W. Timothy Gallwey on attention, self-interference, and learning.",
-    href: "https://www.gutenberg.org/ebooks/2680",
-    external: true,
-  },
-];
+export const NOTES_LINKS: GardenNote[] = [];
 
 export const USES_GROUPS = [
   {

@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Moon, Sun } from "lucide-react";
 import NowPlayingBar from "./NowPlayingBar";
 import CommandPalette from "./CommandPalette";
+import DitherField from "./DitherField";
 import { EMAIL, GITHUB_URL, X_URL } from "@/config/site";
 import { SFX_STORAGE_KEY, playSfx } from "@/lib/sound";
 
@@ -19,6 +21,7 @@ const NAV_LINKS = [
   { href: "/work", label: "work" },
   { href: "/projects", label: "projects" },
   { href: "/weeknotes", label: "blog" },
+  { href: "/notes", label: "notes" },
   { href: "/resume", label: "resume" },
   { href: "/shelf", label: "books" },
 ];
@@ -31,6 +34,38 @@ export default function HackerShell({
   const pathname = usePathname();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [sfxEnabled, setSfxEnabled] = useState(true);
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [clipInset, setClipInset] = useState(0);
+  const headerRef = useRef<HTMLElement | null>(null);
+  const contentRef = useRef<HTMLElement | null>(null);
+
+  // Clip scrolled content at the header's bottom edge so the transparent header
+  // lets the dithered background show through without overlapping scrolled text.
+  useEffect(() => {
+    const measure = () => {
+      if (!headerRef.current || !contentRef.current) {
+        setClipInset(0);
+        return;
+      }
+      const inset =
+        headerRef.current.getBoundingClientRect().bottom -
+        contentRef.current.getBoundingClientRect().top;
+      const next = Math.max(0, Math.round(inset));
+      setClipInset((prev) => (prev === next ? prev : next));
+    };
+
+    measure();
+    window.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure, { passive: true });
+    const ro = new ResizeObserver(measure);
+    if (headerRef.current) ro.observe(headerRef.current);
+
+    return () => {
+      window.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+      ro.disconnect();
+    };
+  }, [pathname]);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -40,6 +75,11 @@ export default function HackerShell({
       if (localStorage.getItem(SFX_STORAGE_KEY) === "off") {
         html.setAttribute("data-sfx", "off");
         setSfxEnabled(false);
+      }
+      const savedTheme = localStorage.getItem("sam-theme");
+      if (savedTheme === "light") {
+        html.setAttribute("data-theme", "light");
+        setTheme("light");
       }
     } catch {
       // ignore
@@ -98,23 +138,42 @@ export default function HackerShell({
     });
   };
 
+  const toggleTheme = () => {
+    playSfx("toggle");
+    setTheme((prev) => {
+      const next = prev === "dark" ? "light" : "dark";
+      if (next === "light") {
+        document.documentElement.setAttribute("data-theme", "light");
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+      }
+      try {
+        localStorage.setItem("sam-theme", next);
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
+  const showBackground = pathname === "/";
+
   return (
     <div className="hw-shell relative min-h-[100dvh] flex flex-col">
-      <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-6">
-        {/* Sticky frosted-glass header */}
+      {showBackground && <DitherField />}
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-2xl flex-col px-6">
+        {/* Transparent header so the dithered canvas shows straight through */}
         <header
-          className="sticky top-0 z-50 -mx-6 mb-5 flex items-center border-b border-black/[0.06] px-6 py-3.5 backdrop-blur-md"
-          style={{
-            backgroundColor: "rgba(255, 255, 255, 0.72)",
-          }}
+          ref={headerRef}
+          className="sticky top-0 z-50 -mx-6 mb-8 flex items-center bg-transparent px-6 pt-6 pb-2"
         >
-          <nav aria-label="Primary" className="flex w-full items-center justify-end">
-            <ul className="flex flex-wrap items-center justify-end gap-4 text-xs tracking-wide list-none p-0 m-0">
+          <nav aria-label="Primary" className="flex w-full items-center justify-end gap-5 text-xs">
+            <ul className="flex flex-wrap items-center justify-end gap-5 text-xs tracking-wide list-none p-0 m-0">
               {NAV_LINKS.map((item) => {
                 const active = isActive(item.href);
                 return (
@@ -122,10 +181,10 @@ export default function HackerShell({
                     <Link
                       href={item.href}
                       aria-current={active ? "page" : undefined}
-                      className="hw-link-quiet pb-0.5 no-underline"
+                      className="border-b border-transparent pb-1 tracking-wide text-[var(--hw-muted)] transition-colors hover:border-[var(--hw-accent)]/50 hover:text-[var(--hw-ink)] no-underline"
                       style={{
-                        color: active ? "var(--hw-accent)" : undefined,
-                        fontWeight: active ? 600 : 400,
+                        color: active ? "var(--hw-ink)" : undefined,
+                        borderBottomColor: active ? "rgba(203, 166, 247, 0.5)" : undefined,
                       }}
                     >
                       {item.label}
@@ -134,10 +193,25 @@ export default function HackerShell({
                 );
               })}
             </ul>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+              title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+              className="ml-1 flex items-center justify-center pb-1 text-[var(--hw-muted)] transition-colors hover:text-[var(--hw-ink)] cursor-pointer"
+            >
+              {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+            </button>
           </nav>
         </header>
 
-        <main className="flex flex-1 flex-col py-1">
+        <main
+          ref={contentRef}
+          className="flex flex-1 flex-col py-1"
+          style={{
+            clipPath: clipInset > 0 ? `inset(${clipInset}px -24px 0 -24px)` : undefined,
+          }}
+        >
           {(parent || updated) && (
             <div className="mb-3 flex items-center justify-between text-xs text-[var(--hw-subtle)]">
               {parent ? (

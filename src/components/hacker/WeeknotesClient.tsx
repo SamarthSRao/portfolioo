@@ -1,65 +1,54 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { formatLongDate } from "@/config/garden";
 
 export type WeeknoteSummary = {
   slug: string;
   week: string;
   title: string;
   date: string;
+  summary: string;
   tags: string[];
 };
 
+function formatNumericDate(iso: string): string {
+  const parts = iso.split("-");
+  if (parts.length !== 3) return iso;
+  return `${parts[2]}-${parts[1]}-${parts[0]}`;
+}
+
 export default function WeeknotesClient({ notes }: { notes: WeeknoteSummary[] }) {
-  const allTags = Array.from(new Set(notes.flatMap((w) => w.tags)));
-  const [tag, setTag] = useState<string>("all");
-
-  const visible =
-    tag === "all" ? notes : notes.filter((w) => w.tags.includes(tag));
-
   return (
     <div>
-      <h1 className="hw-pixel-heading mb-3">blog/</h1>
+      <h1 className="text-base font-medium tracking-tight text-[var(--hw-ink)] mb-2">
+        blog
+      </h1>
 
-      <p className="mb-4 text-[var(--hw-muted)]">
-        Engineering write-ups with interactive visual demonstrations, backed by{" "}
-        <code className="text-[12.5px]">content/weeknotes/*.md</code>. Also on{" "}
-        <a href="/rss.xml" className="hw-link">
-          rss
-        </a>
-        .
+      <p className="mb-6 text-sm text-[var(--hw-muted)]">
+        notes on systems, storage, and engineering
       </p>
 
-      <div className="mb-6 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13.5px]">
-        {["all", ...allTags].map((t) => (
-          <button
-            key={t}
-            type="button"
-            onClick={() => setTag(t)}
-            className="cursor-pointer px-1"
-            style={{
-              backgroundColor: tag === t ? "var(--hw-link-hover-bg)" : "transparent",
-              color: tag === t ? "var(--hw-link-hover-ink)" : "var(--hw-link)",
-            }}
+      <div className="flex flex-col divide-y divide-[var(--hw-line)]">
+        {notes.map((note) => (
+          <Link
+            key={note.slug}
+            href={`/weeknotes/${note.slug}`}
+            className="group grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6 gap-y-1 py-4 no-underline"
           >
-            {t === "all" ? "all" : `#${t}`}
-          </button>
+            <h2 className="min-w-0 text-sm leading-5 font-medium text-[var(--hw-ink)] transition-colors group-hover:text-[var(--hw-accent)]">
+              {note.title}
+            </h2>
+            <span className="pt-0.5 text-xs tabular-nums text-[var(--hw-subtle)]">
+              {formatNumericDate(note.date)}
+            </span>
+            {note.summary && (
+              <p className="min-w-0 text-xs leading-4 text-[var(--hw-muted)] transition-colors group-hover:text-[var(--hw-ink)]">
+                {note.summary}
+              </p>
+            )}
+          </Link>
         ))}
       </div>
-
-      <ul className="m-0 list-none space-y-2.5 p-0">
-        {visible.map((note) => (
-          <li key={note.slug} className="leading-snug">
-            <span className="mr-2">-</span>
-            <span>[{formatLongDate(note.date)}]</span>{" "}
-            <Link href={`/weeknotes/${note.slug}`} className="hw-link">
-              ({note.week}) {note.title}
-            </Link>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

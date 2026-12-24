@@ -15,6 +15,10 @@ export const metadata: Metadata = {
   },
   description:
     "Engineering notes on distributed systems, database internals, and backend tooling.",
+  icons: {
+    icon: "/avatar.jpg",
+    apple: "/avatar.jpg",
+  },
   alternates: {
     types: {
       "application/rss+xml": "/rss.xml",

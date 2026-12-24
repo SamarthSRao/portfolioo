@@ -3,27 +3,49 @@
 @tailwind utilities;
 
 /* =====================================================================
-   Minimal White Canvas + Green Highlighting + JetBrains Mono
+   rycerz.es Catppuccin Mocha on #030205 + JetBrains Mono
    ===================================================================== */
 :root {
-  --hw-bg: #ffffff;
-  --hw-bg-alt: #f8faf8;
-  --hw-sidebar: #f5f7f5;
-  --hw-ink: #111111;
-  --hw-muted: #52525b;
-  --hw-subtle: #71717a;
-  --hw-accent: #15803d;
-  --hw-accent-bright: #16a34a;
-  --hw-link: #15803d;
-  --hw-link-hover-bg: #16a34a;
-  --hw-link-hover-ink: #ffffff;
-  --hw-tag-bg: rgba(22, 163, 74, 0.1);
-  --hw-tag-ink: #15803d;
-  --hw-line: #e4e4e7;
-  --hw-rule: #d4d4d8;
-  --hw-bar-bg: #111111;
-  --hw-bar-ink: #ffffff;
+  --hw-bg: #030205;
+  --hw-bg-alt: #0e0a14;
+  --hw-bg-elev: rgba(24, 24, 37, 0.78);
+  --hw-sidebar: #11111b;
+  --hw-ink: #cdd6f4;
+  --hw-muted: #a6adc8;
+  --hw-subtle: #6c7086;
+  --hw-accent: #cba6f7;
+  --hw-accent-bright: #89dceb;
+  --hw-link: #89b4fa;
+  --hw-link-hover-bg: #89b4fa;
+  --hw-link-hover-ink: #11111b;
+  --hw-tag-bg: rgba(137, 180, 250, 0.14);
+  --hw-tag-ink: #89b4fa;
+  --hw-line: #313244;
+  --hw-rule: #45475a;
+  --hw-bar-bg: #181825;
+  --hw-bar-ink: #cdd6f4;
   font-feature-settings: "ss01", "ss02", "zero", "tnum";
+}
+
+:root[data-theme="light"] {
+  --hw-bg: #ffffff;
+  --hw-bg-alt: #f8fafc;
+  --hw-bg-elev: rgba(248, 250, 252, 0.85);
+  --hw-sidebar: #f1f5f9;
+  --hw-ink: #0f172a;
+  --hw-muted: #475569;
+  --hw-subtle: #64748b;
+  --hw-accent: #1d4ed8;
+  --hw-accent-bright: #2563eb;
+  --hw-link: #2563eb;
+  --hw-link-hover-bg: #2563eb;
+  --hw-link-hover-ink: #ffffff;
+  --hw-tag-bg: rgba(37, 99, 235, 0.1);
+  --hw-tag-ink: #1d4ed8;
+  --hw-line: #e2e8f0;
+  --hw-rule: #cbd5e1;
+  --hw-bar-bg: #0f172a;
+  --hw-bar-ink: #ffffff;
 }
 
 body {
@@ -43,7 +65,7 @@ body {
 }
 
 .hw-shell {
-  background-color: var(--hw-bg);
+  background-color: transparent;
   color: var(--hw-ink);
   font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 13.5px;

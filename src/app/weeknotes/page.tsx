@@ -12,11 +12,12 @@ export const metadata: Metadata = {
 
 export default function WeeknotesPage() {
   const notes = getAllWeeknotes();
-  const summaries = notes.map(({ slug, week, title, date, tags }) => ({
+  const summaries = notes.map(({ slug, week, title, date, summary, tags }) => ({
     slug,
     week,
     title,
     date,
+    summary,
     tags,
   }));
 

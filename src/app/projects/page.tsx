@@ -17,38 +17,33 @@ export default function ProjectsPage() {
         selected experiments and things i&apos;ve built
       </p>
 
-      <div className="divide-y divide-[var(--hw-line)] border-b border-[var(--hw-line)]">
+      <div className="flex flex-col divide-y divide-[var(--hw-line)]">
         {projects.map((project) => (
           <Link
             key={project.slug}
             href={`/projects/${project.slug}`}
-            className="group block py-3 no-underline"
+            className="group grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6 gap-y-1 py-4 no-underline"
           >
-            <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0">
-                <span className="hw-link text-sm font-medium">
-                  {project.title.toLowerCase()}
+            <h2 className="min-w-0 text-sm leading-5 font-medium text-[var(--hw-ink)] transition-colors group-hover:text-[var(--hw-accent)]">
+              {project.title.toLowerCase()}
+            </h2>
+            <div className="flex items-center gap-3 pt-0.5 text-xs tabular-nums text-[var(--hw-subtle)]">
+              {project.stars && (
+                <span
+                  className="px-1.5 text-[11px]"
+                  style={{
+                    backgroundColor: "var(--hw-tag-bg)",
+                    color: "var(--hw-tag-ink)",
+                  }}
+                >
+                  {project.stars.toLowerCase()}
                 </span>
-                <p className="mt-1 text-xs leading-relaxed text-[var(--hw-muted)]">
-                  {project.description}
-                </p>
-              </div>
-
-              <div className="flex shrink-0 items-center gap-2 pt-0.5 text-xs tabular-nums">
-                {project.stars && (
-                  <span
-                    className="rounded-[2px] px-1.5 py-0.5 text-[11px]"
-                    style={{
-                      backgroundColor: "var(--hw-tag-bg)",
-                      color: "var(--hw-tag-ink)",
-                    }}
-                  >
-                    {project.stars.toLowerCase()}
-                  </span>
-                )}
-                <span className="text-[var(--hw-subtle)]">{project.date}</span>
-              </div>
+              )}
+              <span>{project.date}</span>
             </div>
+            <p className="min-w-0 text-xs leading-4 text-[var(--hw-muted)] transition-colors group-hover:text-[var(--hw-ink)]">
+              {project.description}
+            </p>
           </Link>
         ))}
       </div>
