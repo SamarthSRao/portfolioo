@@ -46,9 +46,27 @@ export default function HomePage() {
         </p>
 
         <p className="text-sm leading-6">
-          building backend services, storage engines, and distributed systems in
-          go — digging into database internals, wire protocols, and occasional
-          frontend experiments.
+          hey, i am sam — love to{" "}
+          <a
+            href="http://www.catb.org/~esr/faqs/hacker-howto.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hw-link"
+          >
+            hack
+          </a>{" "}
+          and{" "}
+          <a
+            href="https://nadh.in/blog/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hw-link"
+          >
+            tinker
+          </a>
+          . i love systems, infra, and mainly databases, sometimes dabbling in
+          vibecoding uis also for fun. i believe in the art of computation, and
+          thinking in systems.
         </p>
 
         <p className="text-sm leading-6">
