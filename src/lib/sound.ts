@@ -104,76 +104,94 @@ function playToneLayer(
   osc.stop(start + opts.attack + opts.decay + 0.02);
 }
 
-export function playSfx(effect: SoundEffect, force = false) {
-  if (!force && !isSfxEnabled()) return;
-  const ctx = getContext();
-  if (!ctx) return;
-
+function triggerSfx(ctx: AudioContext, effect: SoundEffect) {
   const master = ctx.createGain();
-  master.gain.value = 0.42;
+  master.gain.value = 0.85;
   master.connect(ctx.destination);
 
   switch (effect) {
     case "press":
       playNoiseLayer(ctx, master, {
-        freq: 1700,
-        q: 1.4,
+        freq: 1800,
+        q: 1.3,
         attack: 0.001,
-        decay: 0.02,
-        peak: 0.13,
+        decay: 0.022,
+        peak: 0.3,
+      });
+      playToneLayer(ctx, master, {
+        freq: 1100,
+        attack: 0.001,
+        decay: 0.014,
+        peak: 0.08,
       });
       break;
 
     case "release":
       playNoiseLayer(ctx, master, {
         freq: 4600,
-        q: 1.8,
+        q: 1.6,
         attack: 0.001,
-        decay: 0.016,
-        peak: 0.11,
+        decay: 0.018,
+        peak: 0.24,
       });
       playToneLayer(ctx, master, {
         freq: 3200,
         attack: 0.001,
         decay: 0.014,
-        peak: 0.018,
-        offset: 0.005,
+        peak: 0.05,
+        offset: 0.004,
       });
       break;
 
     case "tick":
       playNoiseLayer(ctx, master, {
         freq: 5400,
-        q: 1.8,
+        q: 1.6,
         attack: 0.001,
         decay: 0.018,
-        peak: 0.13,
+        peak: 0.26,
       });
       playToneLayer(ctx, master, {
         freq: 2600,
         attack: 0.001,
         decay: 0.012,
-        peak: 0.018,
+        peak: 0.05,
       });
       break;
 
     case "toggle":
       playNoiseLayer(ctx, master, {
         freq: 2200,
-        q: 1.6,
+        q: 1.5,
         attack: 0.001,
-        decay: 0.016,
-        peak: 0.12,
+        decay: 0.018,
+        peak: 0.26,
       });
       playNoiseLayer(ctx, master, {
         freq: 3800,
-        q: 1.6,
+        q: 1.5,
         attack: 0.001,
         decay: 0.02,
-        peak: 0.1,
+        peak: 0.22,
         offset: 0.024,
       });
       break;
   }
+}
+
+export function playSfx(effect: SoundEffect, force = false) {
+  if (!force && !isSfxEnabled()) return;
+  const ctx = getContext();
+  if (!ctx) return;
+
+  if (ctx.state === "suspended") {
+    void ctx
+      .resume()
+      .then(() => triggerSfx(ctx, effect))
+      .catch(() => {});
+    return;
+  }
+
+  triggerSfx(ctx, effect);
 }
 
